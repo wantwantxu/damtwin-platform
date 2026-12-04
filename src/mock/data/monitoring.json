@@ -1,0 +1,21 @@
+{
+  "notice": "以下测点坐标与参数为演示数据，仅用于三维可视化与业务逻辑演示",
+  "safety": [
+    { "id": "DS-01", "name": "坝顶表面变形测点", "type": "surfaceDeformation", "unit": "mm", "limit": 30, "position": [-150, 113, -8], "category": "safety", "description": "坝顶上游侧表面位移自动化监测点" },
+    { "id": "DS-02", "name": "水平位移测点", "type": "horizontalDisplacement", "unit": "mm", "limit": 25, "position": [-90, 113, -8], "category": "safety", "description": "坝体水平位移引张线测点" },
+    { "id": "DS-03", "name": "垂直位移测点", "type": "verticalDisplacement", "unit": "mm", "limit": 20, "position": [-20, 113, -8], "category": "safety", "description": "坝顶水准沉降测点" },
+    { "id": "DS-04", "name": "坝体渗流压力测点", "type": "seepagePressure", "unit": "kPa", "limit": 180, "position": [55, 45, -37], "category": "safety", "description": "坝体内部渗压计，随库水位变化" },
+    { "id": "DS-05", "name": "坝基渗流量测点", "type": "seepageFlow", "unit": "L/s", "limit": 45, "position": [145, 8, 60], "category": "safety", "description": "下游坝脚量水堰渗流量监测" },
+    { "id": "DS-06", "name": "扬压力测点", "type": "upliftPressure", "unit": "kPa", "limit": 210, "position": [20, 12, 44], "category": "safety", "description": "坝基扬压力观测孔" },
+    { "id": "DS-07", "name": "坝体裂缝测点", "type": "crack", "unit": "mm", "limit": 2, "position": [-45, 88, -27], "category": "safety", "description": "非溢流坝段裂缝计" },
+    { "id": "DS-08", "name": "坝体温度测点", "type": "temperature", "unit": "℃", "limit": 35, "position": [110, 62, 8], "category": "safety", "description": "坝体内部温度计" },
+    { "id": "DS-09", "name": "应力应变测点", "type": "stressStrain", "unit": "MPa", "limit": 12, "position": [-115, 55, 5], "category": "safety", "description": "坝体应变计组" }
+  ],
+  "hydrology": [
+    { "id": "HY-01", "name": "库水位站", "type": "waterLevel", "unit": "m", "limit": 202.5, "position": [-165, 92, -110], "category": "hydrology", "description": "库区水位自动测报站" },
+    { "id": "HY-02", "name": "入库流量站", "type": "inflow", "unit": "m³/s", "limit": 3500, "position": [0, 18, -430], "category": "hydrology", "description": "上游入库水文站" },
+    { "id": "HY-03", "name": "出库流量站", "type": "outflow", "unit": "m³/s", "limit": 3200, "position": [15, 14, 175], "category": "hydrology", "description": "下游出库水文站" },
+    { "id": "HY-04", "name": "雨量站", "type": "rainfall", "unit": "mm/h", "limit": 50, "position": [-270, 137, -215], "category": "hydrology", "description": "库区遥测雨量站" },
+    { "id": "HY-05", "name": "下游水位站", "type": "downstreamLevel", "unit": "m", "limit": 120, "position": [-75, 13, 280], "category": "hydrology", "description": "下游河道水位测报站" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "notice": "闸门参数为演示数据",
+  "gates": [
+    { "id": "G-01", "name": "1# 溢流表孔闸门", "type": "平板钢闸门", "width": 14, "height": 18, "maxOpening": 100, "x": -40 },
+    { "id": "G-02", "name": "2# 溢流表孔闸门", "type": "平板钢闸门", "width": 14, "height": 18, "maxOpening": 100, "x": -20 },
+    { "id": "G-03", "name": "3# 溢流表孔闸门", "type": "平板钢闸门", "width": 14, "height": 18, "maxOpening": 100, "x": 0 },
+    { "id": "G-04", "name": "4# 溢流表孔闸门", "type": "平板钢闸门", "width": 14, "height": 18, "maxOpening": 100, "x": 20 },
+    { "id": "G-05", "name": "5# 溢流表孔闸门", "type": "平板钢闸门", "width": 14, "height": 18, "maxOpening": 100, "x": 40 }
+  ],
+  "plans": [
+    { "id": "P-0", "name": "常规运行", "description": "全部闸门关闭，仅机组发电引水", "gateOpenings": [0, 0, 0, 0, 0] },
+    { "id": "P-1", "name": "小流量泄洪", "description": "中间三孔小开度均匀泄流", "gateOpenings": [0, 20, 30, 20, 0] },
+    { "id": "P-2", "name": "对称泄洪", "description": "五孔对称开启，控制下游冲刷", "gateOpenings": [30, 45, 55, 45, 30] },
+    { "id": "P-3", "name": "全力泄洪", "description": "五孔全开，应对设计洪水", "gateOpenings": [85, 90, 100, 90, 85] }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "青溪水库",
+  "basin": "长江流域 · 汉江水系",
+  "river": "青溪河",
+  "scale": "大（2）型水利枢纽",
+  "totalCapacity": 28600,
+  "normalLevel": 188.0,
+  "designFloodLevel": 202.5,
+  "checkFloodLevel": 206.0,
+  "floodLimitLevel": 182.0,
+  "deadLevel": 148.0,
+  "crestElevation": 210.0,
+  "maxDamHeight": 110.0,
+  "damLength": 360.0,
+  "damType": "混凝土重力坝",
+  "completedYear": 2008,
+  "datum": 100.0
+}

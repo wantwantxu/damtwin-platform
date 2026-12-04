@@ -1,0 +1,13 @@
+{
+  "notice": "设备参数为演示数据",
+  "equipment": [
+    { "id": "EQ-01", "name": "1# 水轮发电机组", "type": "发电机组", "status": "运行", "load": 78, "power": 24, "position": [105, 8, 100], "description": "混流式水轮发电机组，额定出力 30MW" },
+    { "id": "EQ-02", "name": "2# 水轮发电机组", "type": "发电机组", "status": "运行", "load": 65, "power": 20, "position": [135, 8, 100], "description": "混流式水轮发电机组，额定出力 30MW" },
+    { "id": "EQ-03", "name": "3# 水轮发电机组", "type": "发电机组", "status": "待机", "load": 0, "power": 0, "position": [165, 8, 100], "description": "混流式水轮发电机组，额定出力 30MW" },
+    { "id": "EQ-04", "name": "主变压器", "type": "变压器", "status": "运行", "load": 71, "power": 50, "position": [200, 8, 150], "description": "户外主变压器，容量 50MVA" },
+    { "id": "EQ-05", "name": "渗漏排水泵", "type": "水泵", "status": "运行", "load": 42, "power": 5, "position": [160, 6, 45], "description": "坝基渗漏排水泵组" },
+    { "id": "EQ-06", "name": "视频监控摄像机", "type": "视频监控设备", "status": "运行", "load": 30, "power": 0.2, "position": [-170, 116, -10], "description": "坝顶高清网络摄像机" },
+    { "id": "EQ-07", "name": "闸门启闭机", "type": "自动化控制设备", "status": "运行", "load": 55, "power": 18, "position": [0, 130, 0], "description": "液压式启闭机集中控制系统" },
+    { "id": "EQ-08", "name": "通信基站", "type": "通信设备", "status": "运行", "load": 25, "power": 1, "position": [230, 135, -90], "description": "坝区无线通信与数据传输基站" }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "dam-twin-platform",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "dam-twin-platform - 水库大坝数字孪生可视化平台（纯前端演示系统）",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "dayjs": "^1.11.13",
+    "echarts": "^5.6.0",
+    "element-plus": "^2.9.1",
+    "gsap": "^3.12.5",
+    "pinia": "^2.3.0",
+    "three": "^0.171.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@types/three": "^0.171.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vue-tsc": "^2.2.0"
+  }
+}
