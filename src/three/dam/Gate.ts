@@ -90,8 +90,9 @@ export class Gate {
 
   setOpening(opening: number) {
     this.targetLift = (Math.max(0, Math.min(100, opening)) / 100) * this.height
-    this.motorMaterial.emissive.setHex(opening > 1 ? 0x1d5c3a : 0x000000)
-    this.motorMaterial.emissiveIntensity = opening > 1 ? 0.8 : 0
+    // 运行指示：启闭机外壳轻微泛绿，而非整机高亮
+    this.motorMaterial.emissive.setHex(opening > 1 ? 0x123c2a : 0x000000)
+    this.motorMaterial.emissiveIntensity = opening > 1 ? 0.45 : 0
   }
 
   get lift() {

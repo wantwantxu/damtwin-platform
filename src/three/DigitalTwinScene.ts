@@ -59,7 +59,7 @@ export class DigitalTwinScene {
     this.terrain = new Terrain(this.materials)
     this.water = new WaterSurface()
     this.dam = new Dam(this.materials)
-    this.spillway = new Spillway(this.store.gates, this.materials)
+    this.spillway = new Spillway(this.store.gates, this.materials, this.dam.concrete)
     this.buildings = new Buildings(this.materials)
     this.vegetation = new Vegetation(this.materials)
     this.flow = new WaterFlow(this.store.gates.map((g) => g.x))
@@ -107,6 +107,13 @@ export class DigitalTwinScene {
       this.flow.update(dt, flowRatio)
       this.water.update(dt, Math.min(1, flowRatio))
       this.water.setFlowStrength(flowRatio)
+      // 水面反射 / 高光随天空与天气同步；水舌落点、水痕带与岸坡湿润带跟随平滑后的水位
+      this.water.setAtmosphere(this.sky.atmosphere)
+      this.flow.setAtmosphere(this.sky.atmosphere)
+      this.flow.setWaterLevel(this.water.downstreamLevelY)
+      this.flow.setReservoirLevel(this.water.reservoirLevelY)
+      this.dam.setWaterLineLevel(this.water.reservoirLevelY)
+      this.terrain.setWaterLevels(this.water.reservoirLevelY, this.water.downstreamLevelY)
       this.vegetation.update(dt, this.manager.camera)
       this.sky.update(dt, this.manager.camera)
       this.markers.update(dt, this.manager.camera, this.sceneStore.layers.labels)
@@ -154,7 +161,7 @@ export class DigitalTwinScene {
     this.labels.add('powerhouse', '发电厂房', '3×30MW', [145, terrainHeight(145, 115) + 34, 115], 'building')
     this.labels.add('office', '管理办公楼', '', [268, terrainHeight(268, -120) + 40, -120], 'building', true)
     this.labels.add('intake', '进水口塔', '', [128, 128, -92], 'building', true)
-    this.labels.add('bridge', '下游交通桥', '', [0, 28, 260], 'building', true)
+    this.labels.add('bridge', '下游交通桥', '', [0, 38, 260], 'building', true)
     this.labels.add('reservoir', '库区水面', '动态水位', [-230, 100, -280], 'water')
   }
 
@@ -166,8 +173,6 @@ export class DigitalTwinScene {
           const y = v - this.store.reservoirInfo.datum
           const downY = this.store.hydrology.downstreamLevel - this.store.reservoirInfo.datum
           this.water.setLevels(y, downY)
-          this.flow.setReservoirLevel(y)
-          this.dam.setWaterLineLevel(y)
         },
       ),
       watch(
@@ -175,7 +180,6 @@ export class DigitalTwinScene {
         (v) => {
           const downY = v - this.store.reservoirInfo.datum
           this.water.setLevels(this.store.hydrology.waterLevel - this.store.reservoirInfo.datum, downY)
-          this.flow.setWaterLevel(downY)
         },
       ),
       watch(
@@ -266,6 +270,9 @@ export class DigitalTwinScene {
     this.markers.updateValues(this.store.monitors)
     this.markers.applyTheme(this.store.activeTheme)
     this.labels.applyTheme(this.store.activeTheme)
+    this.water.setAtmosphere(this.sky.atmosphere)
+    this.flow.setAtmosphere(this.sky.atmosphere)
+    this.terrain.setWaterLevels(y, downY)
   }
 
   goToView(view: ViewPreset) {

@@ -70,6 +70,13 @@ const PRESETS: Record<WeatherMode, WeatherPreset> = {
 export class Sky {
   readonly group = new THREE.Group()
   readonly rainUniform = { value: 0 }
+  /** 当前天空 / 太阳参数（供水面、水流反射与高光复用） */
+  readonly atmosphere = {
+    top: new THREE.Color(0x0b2a4d),
+    horizon: new THREE.Color(0x4b7896),
+    sunColor: new THREE.Color(0xffe9c4),
+    sunDir: new THREE.Vector3(-0.5, 0.8, 0.4).normalize(),
+  }
   private skyMat: THREE.ShaderMaterial
   private clouds: THREE.InstancedMesh
   private cloudMat: THREE.MeshStandardMaterial
@@ -211,6 +218,10 @@ export class Sky {
     this.skyMat.uniforms.uHorizon.value.setHex(horizon)
     this.skyMat.uniforms.uSunGlow.value = p.sunGlow
     this.skyMat.uniforms.uSunDir.value.set(...p.sunPos).normalize()
+    this.atmosphere.top.setHex(top)
+    this.atmosphere.horizon.setHex(horizon)
+    this.atmosphere.sunColor.setHex(p.sunColor)
+    this.atmosphere.sunDir.set(...p.sunPos).normalize()
 
     this.sun.intensity = p.sunIntensity
     this.sun.color.setHex(p.sunColor)

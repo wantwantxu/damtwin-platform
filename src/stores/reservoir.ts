@@ -147,6 +147,11 @@ export const useReservoirStore = defineStore('reservoir', () => {
     refreshGates()
   }
 
+  /** 下游水位：随出库流量抬升（104.2 + Q/260），并带轻微波动 */
+  function downstreamLevelFor(outflow: number, t: number) {
+    return Number((104.2 + outflow / 260 + Math.sin(t / 16) * 0.25).toFixed(2))
+  }
+
   /** 依据水位与开度刷新闸门泄流量与状态 */
   function refreshGates() {
     gates.value.forEach((g) => {
@@ -154,6 +159,9 @@ export const useReservoirStore = defineStore('reservoir', () => {
       g.running = g.opening > 0.5
       g.hoistStatus = g.running ? '运行' : '停止'
     })
+    // 闸门调整后下游水位即时响应（三维水面再做平滑过渡）
+    const turbine = gates.value.every((g) => g.opening < 1) ? 260 : 180
+    hydrology.value.downstreamLevel = downstreamLevelFor(totalGateDischarge.value + turbine, tickCount)
   }
 
   /** 模拟步进：每 2 秒代表 3 分钟（演示加速） */
@@ -181,7 +189,7 @@ export const useReservoirStore = defineStore('reservoir', () => {
     h.waterLevel = Number(storageToLevel(h.storage, info).toFixed(3))
     h.storageRate = Number(((h.storage / info.totalCapacity) * 100).toFixed(2))
     h.rainfall = Number(Math.max(0, (flood ? 18 : 1.5) + Math.sin(t / 8) * (flood ? 9 : 1.2) + (Math.random() - 0.5) * 0.6).toFixed(1))
-    h.downstreamLevel = Number((104.5 + h.outflow / 118 + Math.sin(t / 16) * 0.3).toFixed(2))
+    h.downstreamLevel = downstreamLevelFor(h.outflow, t)
     h.evaporation = Number((2.0 + Math.sin(t / 30) * 0.5).toFixed(2))
     h.timestamp = Date.now()
 

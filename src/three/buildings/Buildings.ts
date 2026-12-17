@@ -153,23 +153,24 @@ export class Buildings {
     // 办公楼景观道路
     this.group.add(createRoad([[268, -82], [268, -60], [252, -35], [245, -20]], 3.2, m))
 
-    // 下游桥梁
+    // 下游桥梁（桥面抬高至高水位以上，避免泄洪时被淹）
     const bridge = new THREE.Group()
     bridge.name = '下游交通桥'
     bridge.userData.pickId = 'building-bridge'
     bridge.userData.pickKind = 'building'
     const deck = new THREE.Mesh(new THREE.BoxGeometry(190, 2.4, 12), m.get('damFine'))
-    deck.position.set(0, 18, 260)
+    deck.position.set(0, 25, 260)
     deck.castShadow = true
     bridge.add(deck)
     const railMat = m.get('railing')
     ;[-1, 1].forEach((s) => {
       const rail = new THREE.Mesh(new THREE.BoxGeometry(190, 1.4, 0.5), railMat)
-      rail.position.set(0, 19.9, 260 + s * 5.7)
+      rail.position.set(0, 26.9, 260 + s * 5.7)
       bridge.add(rail)
       ;[-80, -40, 0, 40, 80].forEach((x) => {
-        const pier = new THREE.Mesh(new THREE.BoxGeometry(3, 26, 4), m.get('dam'))
-        pier.position.set(x, 5, 260 + s * 4)
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(3, 34, 4), m.get('dam'))
+        pier.position.set(x, 9, 260 + s * 4)
+        pier.castShadow = true
         bridge.add(pier)
       })
     })

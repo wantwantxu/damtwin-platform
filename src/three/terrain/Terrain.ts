@@ -8,8 +8,8 @@ export const TERRAIN_CONFIG = {
   maxX: 900,
   minZ: -900,
   maxZ: 900,
-  segmentsX: 190,
-  segmentsZ: 190,
+  segmentsX: 220,
+  segmentsZ: 220,
 }
 
 /** 河谷中心线（轻微弯曲，坝址处位于 x=0） */
@@ -34,7 +34,19 @@ export function terrainHeight(x: number, z: number): number {
   const basin = -16 * upstream * (1 - smoothstep(0, halfWidth * 0.85, d))
   const channel = -7 * downstream * (1 - smoothstep(0, 125, d))
 
-  return bed + mountain + ridge + basin + channel
+  let h = bed + mountain + ridge + basin + channel
+
+  // 坝肩山体：坝址两侧隆起，使坝体两端嵌入岸坡岩体，避免坝端悬空
+  const ax = Math.abs(x)
+  const ab = 1 - smoothstep(34, 70, Math.abs(z - 4))
+  if (ab > 0) {
+    const axm = smoothstep(148, 186, ax) * (1 - smoothstep(250, 330, ax))
+    if (axm > 0) {
+      const target = 116 + 10 * fbm(x / 65 + 7, z / 65, 3)
+      if (h < target) h += (target - h) * ab * axm
+    }
+  }
+  return h
 }
 
 /** 地形坡度估算（用于植被筛选与材质混合） */
@@ -73,6 +85,8 @@ const terrainFragmentInject = /* glsl */ `
   uniform sampler2D uGrassTex;
   uniform sampler2D uWetTex;
   uniform sampler2D uNoiseTex;
+  uniform float uResLevel;
+  uniform float uDownLevel;
 
   // 三平面投影：陡坡岩壁不产生拉伸
   vec3 triplanar(sampler2D tex, vec3 p, vec3 n, float scale) {
@@ -92,10 +106,10 @@ const terrainMapInject = /* glsl */ `
   float jitter = (texture2D(uNoiseTex, vTerrainPos.xz * 0.004).r - 0.5) * 0.34;
   float soilPatch = texture2D(uNoiseTex, vTerrainPos.xz * 0.011).r;
 
-  // 陆地默认连续草皮；仅陡崖与高海拔裸岩、岸边湿泥、少量土壤斑块例外
-  float wWet = 1.0 - smoothstep(1.0, 12.0, tH + jitter * 14.0);
+  // 陆地默认连续草皮；陡崖（坡度大）与高海拔裸岩、岸边湿泥、少量土壤斑块例外
+  float wWet = 1.0 - smoothstep(2.0, 7.5, tH + jitter * 8.0);
   float wRock = clamp(
-    smoothstep(0.92, 1.32, tSlope + jitter * 0.35)
+    smoothstep(0.56, 0.80, tSlope + jitter * 0.26)
     + smoothstep(0.62, 0.82, soilPatch) * smoothstep(190.0, 235.0, tH + jitter * 40.0) * 0.55,
     0.0, 1.0
   ) * (1.0 - wWet);
@@ -106,19 +120,38 @@ const terrainMapInject = /* glsl */ `
 
   vec3 cRock = triplanar(uRockTex, vTerrainPos, tN, 0.022);
   vec3 cSoil = triplanar(uSoilTex, vTerrainPos, tN, 0.016);
-  // 草地与混凝土灰调协调：降低饱和度并提亮为浅橄榄绿，避免与坝体形成过强反差
+  // 草地与混凝土灰调协调：降低饱和度并压暗为浅橄榄绿，避免与坝体形成过强反差
   vec3 gRaw = texture2D(uGrassTex, vTerrainPos.xz * 0.045).rgb;
-  vec3 cGrass = mix(gRaw, vec3(0.33, 0.42, 0.25), 0.62) * (0.96 + soilPatch * 0.1);
+  vec3 cGrass = mix(gRaw, vec3(0.25, 0.33, 0.19), 0.66) * (0.92 + soilPatch * 0.12);
   vec3 cWet = triplanar(uWetTex, vTerrainPos, tN, 0.028);
 
   vec3 blended = (cRock * wRock + cSoil * wSoil + cGrass * wGrass + cWet * wWet) / total;
   diffuseColor.rgb *= blended * (0.94 + jitter * 0.18);
+
+  // 岸坡湿润带：随库水位与下游水位实时升降，水线附近形成深色湿泥 / 藻类附着带
+  float wl = mix(uDownLevel, uResLevel, 1.0 - smoothstep(-12.0, 12.0, vTerrainPos.z));
+  float bankEdge = (texture2D(uNoiseTex, vTerrainPos.xz * 0.021).r - 0.5) * 1.6;
+  float wetBank = 1.0 - smoothstep(wl - 0.25, wl + 1.7 + bankEdge, tH);
+  float wetLine = 1.0 - smoothstep(wl - 0.1, wl + 0.55 + bankEdge * 0.4, tH);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.44, 0.48, 0.42), wetBank * 0.85);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.38, 0.42, 0.38), wetLine * 0.55);
+  // 水下河床压暗，避免透过半透明水面泛出亮绿色
+  float submerged = 1.0 - smoothstep(wl - 1.4, wl + 0.1, tH);
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(0.34, 0.40, 0.38), submerged);
 `
 
 /** 山体地形：高度场 + 多材质纹理混合（岩石/土壤/草地/湿润河岸） */
 export class Terrain {
   readonly group = new THREE.Group()
   readonly mesh: THREE.Mesh
+  private resLevel = { value: 87.4 }
+  private downLevel = { value: 8.5 }
+
+  /** 同步当前库水位 / 下游水位（场景坐标 y），驱动岸坡湿润带随水位升降 */
+  setWaterLevels(reservoirY: number, downstreamY: number) {
+    this.resLevel.value = reservoirY
+    this.downLevel.value = downstreamY
+  }
 
   constructor(materials: MaterialManager) {
     const { minX, maxX, minZ, maxZ, segmentsX, segmentsZ } = TERRAIN_CONFIG
@@ -203,6 +236,8 @@ export class Terrain {
       shader.uniforms.uGrassTex = { value: grassSet.map }
       shader.uniforms.uWetTex = { value: wetSet.map }
       shader.uniforms.uNoiseTex = { value: soilSet.normalMap }
+      shader.uniforms.uResLevel = this.resLevel
+      shader.uniforms.uDownLevel = this.downLevel
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${terrainVertexInject}`)
         .replace(
@@ -213,7 +248,7 @@ export class Terrain {
         .replace('#include <common>', `#include <common>\n${terrainFragmentInject}`)
         .replace('#include <map_fragment>', terrainMapInject)
     }
-    mat.customProgramCacheKey = () => 'terrain-pbr-blend-grass-v2'
+    mat.customProgramCacheKey = () => 'terrain-pbr-blend-grass-v3'
 
     this.mesh = new THREE.Mesh(geo, mat)
     this.mesh.name = '地形山体'
